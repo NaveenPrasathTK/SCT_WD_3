@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tic Tac Toe</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #1e3c72, #2a5298);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+
+    h1 { margin-bottom: 20px; }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      grid-template-rows: repeat(3, 100px);
+      gap: 5px;
+    }
+
+    .cell {
+      width: 100px;
+      height: 100px;
+      background: rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      cursor: pointer;
+      border-radius: 10px;
+      transition: background 0.2s;
+    }
+
+    .cell:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .status {
+      margin: 20px 0;
+      font-size: 1.2rem;
+    }
+
+    .mode-switch {
+      margin-bottom: 20px;
+    }
+
+    button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #fff;
+      color: #333;
+      font-weight: bold;
+      margin: 0 5px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Tic Tac Toe</h1>
+  <div class="mode-switch">
+    <button onclick="setMode('pvp')">Player vs Player</button>
+    <button onclick="setMode('cpu')">Player vs Computer</button>
+  </div>
+  <div class="status" id="status">Current turn: X</div>
+  <div class="board" id="board"></div>
+  <button onclick="resetGame()">Reset</button>
+
+  <script>
+    const boardElement = document.getElementById('board');
+    const statusElement = document.getElementById('status');
+
+    let board = Array(9).fill('');
+    let currentPlayer = 'X';
+    let gameActive = true;
+    let mode = 'pvp';
+
+    function setMode(selectedMode) {
+      mode = selectedMode;
+      resetGame();
+    }
+
+    function renderBoard() {
+      boardElement.innerHTML = '';
+      board.forEach((cell, index) => {
+        const div = document.createElement('div');
+        div.className = 'cell';
+        div.textContent = cell;
+        div.addEventListener('click', () => handleClick(index));
+        boardElement.appendChild(div);
+      });
+    }
+
+    function handleClick(index) {
+      if (!gameActive || board[index]) return;
+      board[index] = currentPlayer;
+      renderBoard();
+      if (checkWinner(currentPlayer)) {
+        statusElement.textContent = `${currentPlayer} wins!`;
+        gameActive = false;
+        return;
+      }
+      if (board.every(cell => cell)) {
+        statusElement.textContent = 'It\'s a draw!';
+        gameActive = false;
+        return;
+      }
+      currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+      statusElement.textContent = `Current turn: ${currentPlayer}`;
+      if (mode === 'cpu' && currentPlayer === 'O') {
+        setTimeout(computerMove, 500);
+      }
+    }
+
+    function computerMove() {
+      let emptyIndexes = board.map((val, i) => val === '' ? i : null).filter(i => i !== null);
+      let move = emptyIndexes[Math.floor(Math.random() * emptyIndexes.length)];
+      handleClick(move);
+    }
+
+    function checkWinner(player) {
+      const winPatterns = [
+        [0,1,2], [3,4,5], [6,7,8],
+        [0,3,6], [1,4,7], [2,5,8],
+        [0,4,8], [2,4,6]
+      ];
+      return winPatterns.some(pattern =>
+        pattern.every(index => board[index] === player)
+      );
+    }
+
+    function resetGame() {
+      board = Array(9).fill('');
+      currentPlayer = 'X';
+      gameActive = true;
+      statusElement.textContent = `Current turn: ${currentPlayer}`;
+      renderBoard();
+    }
+
+    renderBoard();
+  </script>
+</body>
+</html>
